@@ -1,0 +1,5 @@
+torch
+transformers>=4.56
+accelerate
+peft
+huggingface_hub[cli]
