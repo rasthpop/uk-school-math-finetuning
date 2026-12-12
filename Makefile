@@ -11,7 +11,7 @@
 # Without make: uv run --env-file .env python inference/prompting.py --help
 
 MODEL       ?= gemma-3-4b-it
-TEACHER     ?= MamayLM-Gemma-3-27B-IT-v2.0
+TEACHER     ?= MamayLM-Gemma-3-12B-IT-v2.0
 N           ?= 8
 RUN         ?= $(MODEL)-uk-math
 HF_REPO     ?= <hf-user>/$(RUN)

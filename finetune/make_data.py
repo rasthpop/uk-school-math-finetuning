@@ -4,7 +4,7 @@ The teacher samples N step-by-step solutions for each problem in the train part 
 (validation problems are never used). A solution is kept only if it ends with a "Відповідь:" line
 and its answer equals the gold answer; up to 2 different ones per problem.
 
-  python finetune/make_data.py --teacher gemma-3-27b-it --n 8 --out outputs/sft.jsonl
+  python finetune/make_data.py --teacher MamayLM-Gemma-3-12B-IT-v2.0 --n 8 --out outputs/sft.jsonl
 """
 
 import argparse
