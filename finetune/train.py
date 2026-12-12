@@ -11,6 +11,7 @@ prompting notebook; --compare adds the best prompting result from the notebook t
 import argparse
 import json
 import math
+import os
 import shutil
 from collections import defaultdict
 from pathlib import Path
@@ -19,10 +20,10 @@ import torch
 from peft import LoraConfig, get_peft_model
 from transformers import Trainer, TrainingArguments
 
-from utils import cot_prompt, find_model, generate, is_correct, load_model, load_split
+from utils import ROOT, by_memory, cot_prompt, find_model, generate, is_correct, load_model, load_split, require_gpu
 
 ap = argparse.ArgumentParser()
-ap.add_argument("--model", required=True, help="model folder name under $MODELS_DIR, or a path")
+ap.add_argument("--model", required=True, help="a path, a Hub id, or a short name from utils.HUB_IDS")
 ap.add_argument("--base-hub-id", default="google/gemma-3-4b-it", help="for the model card")
 ap.add_argument("--data", default="outputs/sft.jsonl")
 ap.add_argument("--out", required=True)
@@ -31,10 +32,16 @@ ap.add_argument("--compare", action="append", default=[], help='"label=accuracy"
 ap.add_argument("--epochs", type=float, default=2)
 ap.add_argument("--lr", type=float, default=1e-4)
 ap.add_argument("--lora-r", type=int, default=16)
-ap.add_argument("--batch-size", type=int, default=8)
-ap.add_argument("--grad-accum", type=int, default=2)
+ap.add_argument("--batch-size", type=int, default=0, help="per step; 0 = by GPU memory (8 on 80 GB ... 1 on 16 GB)")
+ap.add_argument("--grad-accum", type=int, default=0, help="0 = keep the effective batch at 16")
 ap.add_argument("--max-len", type=int, default=1024)
 args = ap.parse_args()
+os.chdir(ROOT)
+require_gpu()
+# The 262k-token vocabulary makes the logits the largest activation: fit the batch to the card.
+args.batch_size = args.batch_size or by_memory([(70, 8), (40, 4), (20, 2)], 1)
+args.grad_accum = args.grad_accum or max(1, 16 // args.batch_size)
+print(f"batch {args.batch_size} x grad accum {args.grad_accum}")
 out = Path(args.out)
 base_path = find_model(args.model)
 
@@ -93,6 +100,7 @@ trainer = Trainer(
 train_loss = trainer.train().training_loss
 
 # ---- merge and save a full model ----------------------------------------------------------------
+model.save_pretrained(out / "adapter")  # small; kept so a failure below does not lose the training run
 model = model.merge_and_unload().eval()
 model.gradient_checkpointing_disable()
 model.save_pretrained(out)
@@ -101,10 +109,11 @@ for f in ("preprocessor_config.json", "processor_config.json", "chat_template.ji
     if (Path(base_path) / f).exists() and not (out / f).exists():
         shutil.copy2(Path(base_path) / f, out / f)
 shutil.rmtree(out / "trainer", ignore_errors=True)
+shutil.rmtree(out / "adapter", ignore_errors=True)  # the merged model is saved
 
 # ---- evaluate on the validation split (greedy cot, like the notebook) ---------------------------
 _, val = load_split()
-replies = generate(model, tok, [cot_prompt(r["statement"]) for r in val], batch_size=32)
+replies = generate(model, tok, [cot_prompt(r["statement"]) for r in val])
 per_skill = defaultdict(list)
 for r, rep in zip(val, replies):
     per_skill[r["skill"]].append(is_correct(rep[0], r["answer"]))

@@ -9,21 +9,24 @@ and its answer equals the gold answer; up to 2 different ones per problem.
 
 import argparse
 import json
+import os
 import re
 from collections import Counter
 from pathlib import Path
 
-from utils import cot_prompt, find_model, generate, is_correct, load_model, load_split
+from utils import ROOT, cot_prompt, find_model, generate, is_correct, load_model, load_split, require_gpu
 
 ap = argparse.ArgumentParser()
-ap.add_argument("--teacher", required=True, help="model folder name under $MODELS_DIR, or a path")
+ap.add_argument("--teacher", required=True, help="a path, a Hub id, or a short name from utils.HUB_IDS")
 ap.add_argument("--n", type=int, default=8, help="samples per problem")
 ap.add_argument("--temperature", type=float, default=0.8)
 ap.add_argument("--per-problem", type=int, default=2)
-ap.add_argument("--batch-size", type=int, default=64)
+ap.add_argument("--batch-size", type=int, default=0, help="sequences per generate() call, 0 = fit the GPU")
 ap.add_argument("--limit", type=int, default=0)
 ap.add_argument("--out", default="outputs/sft.jsonl")
 args = ap.parse_args()
+os.chdir(ROOT)
+require_gpu()
 
 train, _ = load_split()
 if args.limit:

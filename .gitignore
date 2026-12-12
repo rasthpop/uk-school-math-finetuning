@@ -6,4 +6,4 @@ outputs/
 checkpoints/
 exports/
 logs/
-slurm/cluster.local.env
+.env

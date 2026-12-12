@@ -12,9 +12,10 @@ from pathlib import Path
 import torch
 
 VAL_FRAC, SEED = 0.3, 42
+ROOT = Path(__file__).resolve().parent.parent  # the repo; scripts chdir here, so relative paths are repo-relative
 
 
-def load_split(path="data/train.csv"):
+def load_split(path=ROOT / "data" / "train.csv"):
     """(train, val) rows: per skill, sorted by id, shuffled with a fixed seed, first 30% -> val."""
     with open(path, encoding="utf-8") as f:
         rows = list(csv.DictReader(f))
@@ -86,21 +87,47 @@ def is_correct(reply, gold):
     return p is not None and p == g
 
 
+# Short names -> Hub ids. google/gemma-* are gated: accept the license on the Hub and set HF_TOKEN.
+HUB_IDS = {
+    "gemma-3-4b-it": "google/gemma-3-4b-it",
+    "gemma-3-12b-it": "google/gemma-3-12b-it",
+    "gemma-3-27b-it": "google/gemma-3-27b-it",
+    "MamayLM-Gemma-3-4B-IT-v1.0": "INSAIT-Institute/MamayLM-Gemma-3-4B-IT-v1.0",
+    "MamayLM-Gemma-3-12B-IT-v2.0": "INSAIT-Institute/MamayLM-Gemma-3-12B-IT-v2.0",
+    "MamayLM-Gemma-3-27B-IT-v2.0": "INSAIT-Institute/MamayLM-Gemma-3-27B-IT-v2.0",
+}
+
+
 def find_model(name):
-    """A path, or a folder under $MODELS_DIR whose path contains `name` (any layout, also HF cache)."""
+    """A local path, a Hub id (org/name), or a short name from HUB_IDS. Hub models download on first use."""
     if Path(name).exists():
         return name
-    root = os.environ.get("MODELS_DIR")
-    if root:
-        dirs = [c.parent for c in Path(root).glob("**/config.json")]
-        exact = [d for d in dirs if name.lower() in (part.lower() for part in d.parts)]
-        hits = exact or [d for d in dirs if name.lower() in str(d).lower()]
-        if len(hits) > 1 and not exact:
-            raise ValueError(f"{name!r} matches several models, pass a longer name or a path: {hits}")
-        if hits:
-            print(f"model {name!r}: {hits[0]}")
-            return str(hits[0])
-    raise FileNotFoundError(f"model {name!r} not found (set MODELS_DIR to the shared models folder or pass a path)")
+    hub = HUB_IDS.get(name, name if name.count("/") == 1 else None)
+    if hub is None:
+        raise FileNotFoundError(f"model {name!r}: not a path, a Hub id or one of {sorted(HUB_IDS)}")
+    print(f"model {name!r}: Hub {hub}")
+    return hub
+
+
+def require_gpu():
+    """Training/generation on CPU would run for days: stop early (HW4_ALLOW_CPU=1 overrides, for tests)."""
+    if not torch.cuda.is_available() and not os.environ.get("HW4_ALLOW_CPU"):
+        raise SystemExit("no CUDA GPU visible to torch (check nvidia-smi and that torch is a CUDA build)")
+    if torch.cuda.is_available():
+        p = torch.cuda.get_device_properties(0)
+        print(f"GPU: {torch.cuda.device_count()} x {p.name}, {gpu_mem_gb():.0f} GB, bf16: {torch.cuda.is_bf16_supported()}")
+        if not torch.cuda.is_bf16_supported():
+            print("warning: this GPU has no bf16 (pre-Ampere); expect it to be slow or to fail. Rent an RTX 30xx/40xx/A/H/L card.")
+
+
+def gpu_mem_gb():
+    return torch.cuda.get_device_properties(0).total_memory / 2**30 if torch.cuda.is_available() else 0.0
+
+
+def by_memory(table, default):
+    """table: [(min GB, value), ...] largest first -> the value for this GPU."""
+    mem = gpu_mem_gb()
+    return next((v for gb, v in table if mem >= gb), default)
 
 
 def load_model(path, training=False):
@@ -121,9 +148,20 @@ def load_model(path, training=False):
     return model, tok
 
 
+def auto_batch_size(model, seq_len, cap=256):
+    """Sequences per generate() call that fit this GPU: KV cache (bf16) of seq_len tokens in ~60% of free memory."""
+    if not torch.cuda.is_available():
+        return 8
+    cfg = getattr(model.config, "text_config", None) or model.config
+    head_dim = getattr(cfg, "head_dim", None) or cfg.hidden_size // cfg.num_attention_heads
+    per_token = cfg.num_hidden_layers * 2 * cfg.num_key_value_heads * head_dim * 2
+    free, _ = torch.cuda.mem_get_info(model.device)
+    return max(1, min(cap, int(free * 0.6 // (per_token * seq_len))))
+
+
 @torch.inference_mode()
-def generate(model, tok, prompts, n=1, temperature=0.0, max_new_tokens=768, batch_size=32):
-    """One list of n replies per prompt (prompts are user messages)."""
+def generate(model, tok, prompts, n=1, temperature=0.0, max_new_tokens=768, batch_size=0):
+    """One list of n replies per prompt (prompts are user messages). batch_size = sequences per call, 0 = fit the GPU."""
     tok.padding_side = "left"
     pad = tok.pad_token_id if tok.pad_token_id is not None else tok.eos_token_id
     eot = tok.convert_tokens_to_ids("<end_of_turn>")
@@ -135,6 +173,9 @@ def generate(model, tok, prompts, n=1, temperature=0.0, max_new_tokens=768, batc
     ]
     order = sorted(range(len(ids)), key=lambda i: -len(ids[i]))
     out = [None] * len(ids)
+    if not batch_size:
+        batch_size = auto_batch_size(model, max(map(len, ids)) + max_new_tokens)
+        print(f"  generation batch: {batch_size} sequences")
     bs = max(1, batch_size // n)
     for b in range(0, len(order), bs):
         idx = order[b:b + bs]

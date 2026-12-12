@@ -1,39 +1,51 @@
-# Task 2 (fine-tuning) on a Slurm cluster. Task 1 (prompting) is inference/prompting.ipynb on Kaggle.
+# Run on a rented GPU box (Vast.ai). Run these inside tmux (Vast's SSH opens one) so a dropped connection
+# does not stop a job. Console output is also saved to logs/<target>.log.
 #
-#   make env                                   # once, on the login node
-#   make data  MODELS_DIR=/shared/models TEACHER=gemma-3-27b-it
-#   make train MODELS_DIR=/shared/models MODEL=gemma-3-4b-it
-#   make push  HF_REPO=<hf-user>/gemma3-4b-uk-math
+#   echo 'HF_TOKEN=hf_...' > .env     # once; the token's account must have accepted the Gemma license
+#   make env                          # once: install requirements, check the token and Gemma access
+#   make prompting                    # Task 1 -> outputs/prompting/
+#   make finetune                     # Task 2: teacher data (make data), then LoRA training (make train)
+#   make push HF_REPO=<hf-user>/gemma-3-4b-it-uk-math
 #
-# MODEL / TEACHER: a folder name inside MODELS_DIR (found at any depth) or a path.
+# MODEL / TEACHER: a short name from finetune/utils.py HUB_IDS, a Hub id or a local path.
 
-MODELS_DIR  ?=
 MODEL       ?= gemma-3-4b-it
-TEACHER     ?= $(MODEL)
+TEACHER     ?= MamayLM-Gemma-3-27B-IT-v2.0
 N           ?= 8
 RUN         ?= $(MODEL)-uk-math
 HF_REPO     ?= <hf-user>/$(RUN)
 COMPARE     ?=
-SBATCH_ARGS ?=
-MODULES     ?=
-export MODELS_DIR MODULES
+PROMPT_ARGS ?=
+PY          ?= python3
 
-SUBMIT = mkdir -p logs && sbatch $(SBATCH_ARGS)
+-include .env
+export HF_TOKEN
+export PYTHONUNBUFFERED = 1
+SHELL := /bin/bash
+.SHELLFLAGS := -o pipefail -c
+LOG = mkdir -p logs &&
 
-.PHONY: env data train push jobs
+.PHONY: env data train finetune prompting push
+
 env:
-	python3 -m venv $(if $(MODULES),--system-site-packages) .venv
-	.venv/bin/pip install -q -r requirements.txt
+	$(PY) -m pip install -q -r requirements.txt
+	@test -n "$$HF_TOKEN" || { echo "HF_TOKEN is not set: put HF_TOKEN=hf_... in .env"; exit 1; }
+	@$(PY) -c 'from huggingface_hub import hf_hub_download, whoami; print("HF user:", whoami()["name"]); \
+		hf_hub_download("google/gemma-3-4b-it", "config.json"); print("Gemma access: ok")'
+	@$(PY) -c 'import torch; print("torch", torch.__version__, "| GPU:", torch.cuda.get_device_name(0) if torch.cuda.is_available() else "NONE")'
 
 data:
-	$(SUBMIT) --job-name=hw4-data slurm/job.sbatch python finetune/make_data.py --teacher $(TEACHER) --n $(N) --out outputs/sft.jsonl
+	$(LOG) $(PY) finetune/make_data.py --teacher $(TEACHER) --n $(N) --out outputs/sft.jsonl 2>&1 | tee logs/data.log
 
 train:
-	$(SUBMIT) --job-name=hw4-train slurm/job.sbatch python finetune/train.py --model $(MODEL) --data outputs/sft.jsonl \
-		--out checkpoints/$(RUN) --repo $(HF_REPO) $(if $(COMPARE),--compare "$(COMPARE)")
+	@test -s outputs/sft.jsonl || { echo "outputs/sft.jsonl is missing: run make data first"; exit 1; }
+	$(LOG) $(PY) finetune/train.py --model $(MODEL) --data outputs/sft.jsonl --out checkpoints/$(RUN) \
+		--repo '$(HF_REPO)' $(if $(COMPARE),--compare "$(COMPARE)") 2>&1 | tee logs/train.log
+
+finetune: data train
+
+prompting:
+	$(LOG) $(PY) inference/prompting.py $(PROMPT_ARGS) 2>&1 | tee logs/prompting.log
 
 push:
-	.venv/bin/hf upload $(HF_REPO) checkpoints/$(RUN) . --repo-type model
-
-jobs:
-	squeue -u $$USER
+	hf upload '$(HF_REPO)' checkpoints/$(RUN) . --repo-type model
