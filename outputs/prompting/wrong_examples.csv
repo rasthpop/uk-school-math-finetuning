@@ -1,0 +1,310 @@
+model,strategy,skill,statement,gold,prediction,label,reply
+gemma3-4b,tool,D-MUL10,"Обчисли: 162,4 : 100",1.624,1,other,"```python
+from decimal import Decimal
+from fractions import Fraction
+
+num = Decimal('162.4')
+den = Decimal('100')
+
+result = num / den
+
+answer = int(result)
+```"
+gemma3-4b,tool,D-MUL10,"Обчисли: 3,139 : 100",0.03139,0,other,"```python
+from decimal import Decimal
+from fractions import Fraction
+
+numerator = Decimal('3.139')
+denominator = Decimal('100')
+
+result = numerator / denominator
+
+answer = int(result)
+```"
+gemma3-4b,tool,D-MUL10,"Обчисли: 8,234 × 100",823.4,823,close,"```python
+from decimal import Decimal
+
+# Обчислення 8.234 * 100
+number = Decimal('8.234')
+result = number * Decimal('100')
+
+# Збереження результату в змінну answer
+answer = int(result)
+```"
+gemma3-4b,tool,D-MUL10,"Обчисли: 604,7 : 10",60.47,60,close,"```python
+from decimal import Decimal
+from fractions import Fraction
+
+num = Decimal('604.7')
+den = Decimal('10')
+
+result = num / den
+
+answer = int(result)
+```"
+gemma3-4b,tool,EQ-ADD-SUB,Розв'яжи рівняння: x - 375 = 101,476,,code_error,"```python
+from fractions import Fraction
+from decimal import Decimal
+
+x = Decimal(x - 375)
+x = Decimal(x).quantize(Decimal('1.00'))
+answer = int(x)
+```"
+gemma3-4b,tool,EQ-ADD-SUB,Розв'яжи рівняння: x - 251 = 234,485,17,typical:subtract_instead,"```python
+from fractions import Fraction
+from decimal import Decimal
+
+x = Decimal(251) - Decimal(234)
+answer = x
+```"
+gemma3-4b,tool,EQ-MUL,Розв'яжи рівняння: 11 × x = 286,26,3146,typical:multiply_instead,"```python
+from fractions import Fraction
+from decimal import Decimal
+
+x = Decimal(11) * Decimal(286)
+answer = x
+```"
+gemma3-4b,tool,EQ-MUL,Розв'яжи рівняння: 57 : x = 3,19,,code_error,"```python
+from fractions import Fraction
+from decimal import Decimal
+
+# Розв'язуємо рівняння 57 : x = 3
+# x = 57 / 3
+# x = 19
+
+# Використовуємо Fraction для точного представлення цілого числа
+x = Fraction(57, 3)
+
+# Перетворюємо Fraction на Decimal для отримання остаточної відповіді
+answer = Decimal(x)
+
+print(answer)
+```"
+gemma3-4b,tool,N-ROUND,Округли число 17611 до десятків.,17610,17611,off_by_one,"```python
+from decimal import Decimal
+
+number = Decimal(17611)
+rounded_number = number.quantize(Decimal('10'))
+answer = int(rounded_number)
+```"
+gemma3-4b,tool,N-ROUND,Округли число 2971 до десятків.,2970,2971,off_by_one,"```python
+from decimal import Decimal
+from fractions import Fraction
+
+def round_to_tens(number):
+  """"""Округляє число до десятків.
+
+  Args:
+    number: Число для округлення.
+
+  Returns:
+    Округлене число.
+  """"""
+  decimal_number = Decimal(str(number))
+  rounded_decimal = decimal_number.quantize(Decimal('0.10'))
+  return int(rounded_decimal)
+
+number = 2971
+answer = round_to_tens(number)
+print(answer)
+```"
+gemma3-4b,tool,U-LEN,Переведи 25 см у міліметри.,250,2500,decimal_shift,"```python
+from decimal import Decimal
+
+def cm_to_mm(cm):
+  """"""Перетворює сантиметри в міліметри.""""""
+  mm = Decimal(cm) * Decimal(100)
+  return mm
+
+cm = 25
+mm = cm_to_mm(cm)
+answer = mm
+print(answer)
+```"
+gemma3-4b,tool,U-LEN,Переведи 36 дм у сантиметри.,360,3600,decimal_shift,"```python
+from fractions import Fraction
+from decimal import Decimal
+
+dm = Decimal(36)
+cm = dm * Decimal(100)
+answer = cm
+```"
+mamay-4b,tool,D-ADD,"Обчисли: 9,6 + 9,5",19.1,3.3,other,"```python
+from fractions import Fraction
+from decimal import Decimal
+
+# Використовуємо Fraction для дробів
+num1 = Fraction(9, 6)
+num2 = Fraction(9, 5)
+answer = num1 + num2
+
+# Використовуємо Decimal для десяткових чисел
+num3 = Decimal('9.6')
+num4 = Decimal('9.5')
+answer2 = num3 + num4
+
+# Виводимо результати
+print(""Результат з Fraction:"", answer)
+print(""Результат з Decimal:"", answer2)
+```"
+mamay-4b,tool,D-ADD,"Обчисли: 7,5 + 9,5",17,,code_error,"```python
+import fractions
+import decimal
+
+# Використовуємо fractions.Fraction для звичайних дробів
+numerator1 = 7
+denominator1 = 5
+fraction1 = fractions.Fraction(numerator1, denominator1)
+
+# Використовуємо decimal.Decimal для десяткових чисел
+numerator2 = 9
+denominator2 = 5
+decimal1 = decimal.Decimal(numerator2) / decimal.Decimal(denominator2)
+
+# Обчислюємо суму
+answer = fraction1 + decimal1
+
+print(answer)
+```"
+mamay-4b,tool,D-ADD,"Обчисли: 9,4 + 8,6",18,,code_error,"```python
+from fractions import Fraction
+from decimal import Decimal
+
+# Використовуємо Fraction для звичайних дробів
+num1 = Fraction(9, 4)
+num2 = Fraction(8, 6)
+
+# Обчислюємо суму
+sum_fraction = num1 + num2
+
+# Перетворюємо Fraction на Decimal для точного обчислення
+answer = Decimal(sum_fraction)
+
+print(answer)
+```"
+mamay-4b,tool,D-MUL10,"Обчисли: 711,8 × 100",71180,71.18,decimal_shift,"```python
+from fractions import Fraction
+from decimal import Decimal
+
+# Використовуємо Fraction для точного представлення дробу
+numerator = 7118
+denominator = 100
+result = Fraction(numerator, denominator)
+
+# Або використовуємо Decimal для точного представлення десяткового числа
+result_decimal = Decimal(711.8) * Decimal(100)
+
+# Зберігаємо остаточну відповідь у змінній answer
+answer = result
+```"
+mamay-4b,tool,D-MUL10,"Обчисли: 8,234 × 100",823.4,82.34,typical:one_place_short,"```python
+from fractions import Fraction
+from decimal import Decimal
+
+# Використовуємо Fraction для точного представлення дробів
+numerator = 8234
+denominator = 100
+result_fraction = Fraction(numerator, denominator)
+
+# Використовуємо Decimal для точного представлення десяткових чисел
+result_decimal = Decimal(8.234) * Decimal(100)
+
+# Зберігаємо остаточну відповідь у змінній answer
+answer = result_fraction
+
+print(answer)
+```"
+mamay-4b,tool,D-MUL10,"Обчисли: 604,7 : 10",60.47,4398046511104,other,"```python
+from fractions import Fraction
+from decimal import Decimal
+
+# Використовуємо Fraction для точного обчислення звичайного дробу
+result = Fraction(604.7).as_integer_ratio()[1] / Fraction(10).as_integer_ratio()[1]
+
+# Використовуємо Decimal для точного обчислення десяткового дробу
+result_decimal = Decimal(604.7) / Decimal(10)
+
+# Зберігаємо остаточну відповідь у змінній answer
+answer = result
+```"
+mamay-4b,tool,D-MUL10,"Обчисли: 7,154 : 1000",0.007154,7.154,decimal_shift,"```python
+from fractions import Fraction
+from decimal import Decimal
+
+# Використовуємо Fraction для точного обчислення звичайного дробу
+result = Fraction(7154, 1000)
+
+# Використовуємо Decimal для точного обчислення десяткового дробу
+result_decimal = Decimal('7.154') / Decimal('1000')
+
+# Зберігаємо остаточну відповідь у змінній answer
+answer = result
+```"
+mamay-4b,tool,EQ-ADD-SUB,Розв'яжи рівняння: x - 322 = 8,330,314,typical:subtract_instead,"```python
+from fractions import Fraction
+from decimal import Decimal
+
+# Визначення змінних
+x = Decimal('0')
+
+# Розв'язання рівняння
+x = x + 322
+x = x - 8
+
+# Збереження остаточної відповіді
+answer = x
+
+# Виведення результату
+print(answer)
+```"
+mamay-4b,tool,N-DIVREM,Знайди неповну частку від ділення 172 на 10.,17,86/5,close,"```python
+from fractions import Fraction
+from decimal import Decimal
+
+# Обчислення неповної частки
+answer = Decimal(172) / Decimal(10)
+
+# Перетворення на Fraction для точного представлення
+answer = Fraction(answer).limit_denominator()
+
+# Виведення результату
+print(answer)
+```"
+mamay-4b,tool,N-DIVREM,Знайди неповну частку від ділення 249 на 10.,24,249/10,close,"```python
+from fractions import Fraction
+from decimal import Decimal
+
+# Обчислення неповної частки
+answer = Decimal(249) / Decimal(10)
+
+# Перетворення на Fraction для точного представлення
+answer = Fraction(answer).limit_denominator()
+
+print(answer)
+```"
+mamay-4b,tool,N-ROUND,Округли число 17611 до десятків.,17610,17611,off_by_one,"```python
+from fractions import Fraction
+from decimal import Decimal
+
+number = 17611
+
+# Округлення до десятків
+rounded_number = Decimal(number).quantize(Decimal('10'))
+
+answer = int(rounded_number)
+
+print(answer)
+```"
+mamay-4b,tool,N-ROUND,Округли число 2971 до десятків.,2970,2971,off_by_one,"```python
+from fractions import Fraction
+from decimal import Decimal
+
+number = 2971
+
+# Округлення до десятків
+rounded_number = Decimal(number).quantize(Decimal('10'))
+
+answer = int(rounded_number)
+
+print(answer)
+```"

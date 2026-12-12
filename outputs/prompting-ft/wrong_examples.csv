@@ -1,0 +1,141 @@
+model,strategy,skill,statement,gold,prediction,label,reply
+ft,tool,D-MUL10,"Обчисли: 3,139 : 100",0.03139,0,other,"```python
+from decimal import Decimal
+
+num = Decimal('3.139')
+result = num / Decimal('100')
+
+answer = int(result)
+```"
+ft,tool,D-MUL10,"Обчисли: 8,234 × 100",823.4,823,close,"```python
+from decimal import Decimal
+
+number = Decimal('8.234')
+result = number * Decimal('100')
+
+answer = int(result)
+```"
+ft,tool,D-MUL10,"Обчисли: 604,7 : 10",60.47,60.47000000000000454747350886,close,"```python
+from decimal import Decimal
+
+num = Decimal(604.7)
+den = Decimal(10)
+answer = num / den
+
+print(answer)
+```"
+ft,tool,D-MUL10,Обчисли: 138 : 10,69/5,13,other,"```python
+from fractions import Fraction
+from decimal import Decimal
+
+# Обчислюємо 138 : 10
+result = Decimal(138) / Decimal(10)
+
+# Перетворюємо результат на ціле число
+answer = int(result)
+
+print(answer)
+```"
+ft,tool,EQ-ADD-SUB,Розв'яжи рівняння: x - 251 = 234,485,17,typical:subtract_instead,"```python
+from fractions import Fraction
+from decimal import Decimal
+
+x = Decimal(251) - Decimal(234)
+answer = x
+```"
+ft,tool,EQ-MUL,Розв'яжи рівняння: x : 12 = 27,324,9/4,typical:divide_instead,"```python
+from fractions import Fraction
+
+x = Fraction(27, 12)
+answer = str(x)
+```"
+ft,tool,F-MIXED,Запиши неправильний дріб 9/5 мішаним числом. Яка в нього дробова частина?,4/5,9/5,off_by_one,"```python
+from fractions import Fraction
+
+numerator = 9
+denominator = 5
+
+fraction = Fraction(numerator, denominator)
+
+mixed_number = fraction.numerator // denominator
+remainder = fraction.numerator % denominator
+
+answer = mixed_number + Fraction(remainder, denominator)
+
+print(answer)
+```"
+ft,tool,F-REDUCE,На яке найбільше число можна скоротити дріб 48/132?,12,,code_error,"```python
+from fractions import Fraction
+
+numerator = 48
+denominator = 132
+
+fraction = Fraction(numerator, denominator)
+greatest_common_divisor = fraction.gcd()
+
+answer = fraction.numerator // greatest_common_divisor
+```"
+ft,tool,N-DIVREM,Знайди неповну частку від ділення 79 на 11.,7,,no_answer,"```python
+from fractions import Fraction
+from decimal import Decimal
+
+def solve():
+    numerator = 79
+    denominator = 11
+    
+    result = Decimal(numerator) / Decimal(denominator)
+    
+    answer = int(result)
+
+solve()
+```"
+ft,tool,N-DIVREM,Знайди остачу від ділення 191 на 9.,2,,code_error,"```python
+from fractions import Fraction
+from decimal import Decimal
+
+# Обчислюємо остачу від ділення 191 на 9
+remainder = 191 % 9
+
+# Перетворюємо остачу на Fraction
+fraction = Fraction(remainder, 1)
+
+# Перетворюємо Fraction на Decimal
+decimal = Decimal(fraction)
+
+# Зберігаємо остаточну відповідь у змінній answer
+answer = decimal
+```"
+ft,tool,N-ROUND,Округли число 17611 до десятків.,17610,17611,off_by_one,"```python
+from decimal import Decimal
+
+number = Decimal(17611)
+rounded_number = number.quantize(Decimal('10'))
+
+answer = int(rounded_number)
+```"
+ft,tool,U-MASS,Переведи 490 ц у тонни.,49,49/10,decimal_shift,"```python
+from fractions import Fraction
+from decimal import Decimal
+
+def convert_c_to_tonnes(c):
+  """"""Переводить центнери в тонни.""""""
+  tonnes = Decimal(c) / 100
+  return tonnes
+
+c = 490
+answer = convert_c_to_tonnes(c)
+print(answer)
+```"
+ft,tool,U-MASS,Переведи 60 ц у тонни.,6,3/5,decimal_shift,"```python
+from fractions import Fraction
+from decimal import Decimal
+
+def convert_c_to_tonnes(c):
+  """"""Переводить центнери в тонни.""""""
+  tonnes = Decimal(c) / 100
+  return tonnes
+
+c = 60
+answer = convert_c_to_tonnes(c)
+print(answer)
+```"

@@ -1,0 +1,146 @@
+
+===== 2026-12-12 12:16:14  inference/prompting.py --models ft=checkpoints/gemma-3-4b-it-uk-math --strategies tool --submit ft/cot --out outputs/prompting-ft
+data: /workspace/uk-school-math-finetuning/data  output: outputs/prompting-ft  models: {'ft': 'checkpoints/gemma-3-4b-it-uk-math'}
+GPU: 1 x NVIDIA RTX 6000 Ada Generation, 47 GB, bf16: True
+train 1069 / val 457 / test 3561; 29 skills
+formatter reproduces 1526/1526 gold answers
+  'Відповідь: **3,08** см.' -> 77/25
+  '17 748' -> 17748
+  'Отже, x = 17.\n\nВідповідь: 17' -> 17
+  '\\boxed{463/500}' -> 463/500
+  'Відповідь: 5 1/2' -> 11/2
+tool sandbox check: ('463/500', None)
+
+ft on validation
+loading checkpoints/gemma-3-4b-it-uk-math (torch.bfloat16)
+Loading weights:   0%|          | 0/883 [00:00<?, ?it/s]Loading weights:   3%|▎         | 30/883 [00:00<00:03, 281.21it/s]Loading weights:   9%|▉         | 81/883 [00:00<00:01, 402.12it/s]Loading weights:  14%|█▍        | 122/883 [00:00<00:01, 392.65it/s]Loading weights:  19%|█▉        | 172/883 [00:00<00:01, 432.72it/s]Loading weights:  24%|██▍       | 216/883 [00:00<00:01, 424.71it/s]Loading weights:  30%|██▉       | 262/883 [00:00<00:01, 428.67it/s]Loading weights:  35%|███▍      | 305/883 [00:00<00:01, 414.94it/s]Loading weights:  40%|████      | 354/883 [00:00<00:01, 433.21it/s]Loading weights:  45%|████▌     | 398/883 [00:00<00:01, 433.61it/s]Loading weights:  52%|█████▏    | 461/883 [00:01<00:00, 492.29it/s]Loading weights:  81%|████████  | 715/883 [00:01<00:00, 1103.89it/s]Loading weights: 100%|██████████| 883/883 [00:01<00:00, 729.01it/s] 
+Fetching 8 files:   0%|          | 0/8 [00:00<?, ?it/s]Fetching 8 files: 100%|██████████| 8/8 [00:00<00:00, 1661.93it/s]
+Fetching 7 files:   0%|          | 0/7 [00:00<?, ?it/s]Fetching 7 files: 100%|██████████| 7/7 [00:00<00:00, 1416.86it/s]
+    [cuda:0] batch of 193 sequences
+    [cuda:0] 193/457
+    [cuda:0] 386/457
+    [cuda:0] 457/457
+  tool: 457 problems, 78s
+
+validation accuracy (457 problems)
+        ft
+tool 0.873
+best: ft / tool = 0.873
+
+share of problems with a parsable answer
+        ft
+tool 0.987
+
+accuracy per skill
+              n  ft/tool
+skill                   
+AVG          18     1.00
+D-ADD        16     1.00
+D-MUL10      18     0.78
+D-SUB        18     1.00
+EQ-ADD-SUB   18     0.78
+EQ-MUL       16     0.81
+F-MIXED      10     0.00
+F-REDUCE     17     0.65
+G-AREA        5     1.00
+G-PERIM       4     1.00
+G-VOL        13     1.00
+MOTION       18     1.00
+N-ADD-MULTI  18     1.00
+N-DIV-MULTI  17     1.00
+N-DIVREM     17     0.71
+N-DIVTEST    18     1.00
+N-GCD        15     1.00
+N-LCM        13     1.00
+N-MUL-MULTI  18     1.00
+N-ORDER      18     1.00
+N-POWER      13     0.92
+N-ROUND      18     0.00
+N-SUB-MULTI  18     1.00
+P-PCT        18     0.83
+U-LEN        17     0.94
+U-MASS       17     0.82
+U-TIME       15     1.00
+WORD-1       18     1.00
+WORD-2       18     1.00
+
+error labels
+label    correct  other  close  typical  code_error  off_by_one  decimal_shift  no_answer
+ft/tool      399     23     18        5           5           4              2          1
+
+most frequent typical errors (best strategy of each model)
+  model      skill    typical_error  count
+ft/tool     EQ-MUL   divide_instead      2
+ft/tool EQ-ADD-SUB subtract_instead      1
+ft/tool    F-MIXED   remainder_only      1
+ft/tool      U-LEN  wrong_direction      1
+
+=== ft / tool: 58 wrong
+--- [other] D-MUL10: Обчисли: 3,139 : 100
+    gold '0.03139', predicted '0'
+    reply: "```python\nfrom decimal import Decimal\n\nnum = Decimal('3.139')\nresult = num / Decimal('100')\n\nanswer = int(result)\n```"
+--- [close] D-MUL10: Обчисли: 8,234 × 100
+    gold '823.4', predicted '823'
+    reply: "```python\nfrom decimal import Decimal\n\nnumber = Decimal('8.234')\nresult = number * Decimal('100')\n\nanswer = int(result)\n```"
+--- [close] D-MUL10: Обчисли: 604,7 : 10
+    gold '60.47', predicted '60.47000000000000454747350886'
+    reply: '```python\nfrom decimal import Decimal\n\nnum = Decimal(604.7)\nden = Decimal(10)\nanswer = num / den\n\nprint(answer)\n```'
+--- [other] D-MUL10: Обчисли: 138 : 10
+    gold '69/5', predicted '13'
+    reply: '```python\nfrom fractions import Fraction\nfrom decimal import Decimal\n\n# Обчислюємо 138 : 10\nresult = Decimal(138) / Decimal(10)\n\n# Перетворюємо результат на ціле число\nanswer = int(result)\n\nprint(answer)\n```'
+--- [typical:subtract_instead] EQ-ADD-SUB: Розв'яжи рівняння: x - 251 = 234
+    gold '485', predicted '17'
+    reply: '```python\nfrom fractions import Fraction\nfrom decimal import Decimal\n\nx = Decimal(251) - Decimal(234)\nanswer = x\n```'
+--- [typical:divide_instead] EQ-MUL: Розв'яжи рівняння: x : 12 = 27
+    gold '324', predicted '9/4'
+    reply: '```python\nfrom fractions import Fraction\n\nx = Fraction(27, 12)\nanswer = str(x)\n```'
+--- [off_by_one] F-MIXED: Запиши неправильний дріб 9/5 мішаним числом. Яка в нього дробова частина?
+    gold '4/5', predicted '9/5'
+    reply: '```python\nfrom fractions import Fraction\n\nnumerator = 9\ndenominator = 5\n\nfraction = Fraction(numerator, denominator)\n\nmixed_number = fraction.numerator // denominator\nremainder = fraction.numerator % denominator\n\nanswer = mixed_number + Fraction(remainder, denominator)\n\nprint(answer)\n```'
+--- [code_error] F-REDUCE: На яке найбільше число можна скоротити дріб 48/132?
+    gold '12', predicted ''
+    reply: '```python\nfrom fractions import Fraction\n\nnumerator = 48\ndenominator = 132\n\nfraction = Fraction(numerator, denominator)\ngreatest_common_divisor = fraction.gcd()\n\nanswer = fraction.numerator // greatest_common_divisor\n```'
+--- [no_answer] N-DIVREM: Знайди неповну частку від ділення 79 на 11.
+    gold '7', predicted ''
+    reply: '```python\nfrom fractions import Fraction\nfrom decimal import Decimal\n\ndef solve():\n    numerator = 79\n    denominator = 11\n    \n    result = Decimal(numerator) / Decimal(denominator)\n    \n    answer = int(result)\n\nsolve()\n```'
+--- [code_error] N-DIVREM: Знайди остачу від ділення 191 на 9.
+    gold '2', predicted ''
+    reply: '```python\nfrom fractions import Fraction\nfrom decimal import Decimal\n\n# Обчислюємо остачу від ділення 191 на 9\nremainder = 191 % 9\n\n# Перетворюємо остачу на Fraction\nfraction = Fraction(remainder, 1)\n\n# Перетворюємо Fraction на Decimal\ndecimal = Decimal(fraction)\n\n# Зберігаємо остаточну відповідь у змінній answer\nanswer = decimal\n```'
+--- [off_by_one] N-ROUND: Округли число 17611 до десятків.
+    gold '17610', predicted '17611'
+    reply: "```python\nfrom decimal import Decimal\n\nnumber = Decimal(17611)\nrounded_number = number.quantize(Decimal('10'))\n\nanswer = int(rounded_number)\n```"
+--- [decimal_shift] U-MASS: Переведи 490 ц у тонни.
+    gold '49', predicted '49/10'
+    reply: '```python\nfrom fractions import Fraction\nfrom decimal import Decimal\n\ndef convert_c_to_tonnes(c):\n  """Переводить центнери в тонни."""\n  tonnes = Decimal(c) / 100\n  return tonnes\n\nc = 490\nanswer = convert_c_to_tonnes(c)\nprint(answer)\n```'
+--- [decimal_shift] U-MASS: Переведи 60 ц у тонни.
+    gold '6', predicted '3/5'
+    reply: '```python\nfrom fractions import Fraction\nfrom decimal import Decimal\n\ndef convert_c_to_tonnes(c):\n  """Переводить центнери в тонни."""\n  tonnes = Decimal(c) / 100\n  return tonnes\n\nc = 60\nanswer = convert_c_to_tonnes(c)\nprint(answer)\n```'
+
+predicting test with ft / cot
+loading checkpoints/gemma-3-4b-it-uk-math (torch.bfloat16)
+Loading weights:   0%|          | 0/883 [00:00<?, ?it/s]Loading weights:   3%|▎         | 30/883 [00:00<00:03, 281.87it/s]Loading weights:   8%|▊         | 75/883 [00:00<00:02, 377.03it/s]Loading weights:  13%|█▎        | 118/883 [00:00<00:01, 400.25it/s]Loading weights:  18%|█▊        | 159/883 [00:00<00:01, 400.77it/s]Loading weights:  23%|██▎       | 200/883 [00:00<00:01, 388.74it/s]Loading weights:  28%|██▊       | 249/883 [00:00<00:01, 421.96it/s]Loading weights:  33%|███▎      | 292/883 [00:00<00:01, 400.38it/s]Loading weights:  38%|███▊      | 338/883 [00:00<00:01, 417.25it/s]Loading weights:  43%|████▎     | 381/883 [00:00<00:01, 407.16it/s]Loading weights:  48%|████▊     | 422/883 [00:01<00:01, 400.89it/s]Loading weights:  65%|██████▍   | 573/883 [00:01<00:00, 723.26it/s]Loading weights:  90%|████████▉ | 794/883 [00:01<00:00, 1157.86it/s]Loading weights: 100%|██████████| 883/883 [00:01<00:00, 678.80it/s] 
+    [cuda:0] batch of 188 sequences
+    [cuda:0] 188/3561
+    [cuda:0] 376/3561
+    [cuda:0] 564/3561
+    [cuda:0] 752/3561
+    [cuda:0] 940/3561
+    [cuda:0] 1128/3561
+    [cuda:0] 1316/3561
+    [cuda:0] 1504/3561
+    [cuda:0] 1692/3561
+    [cuda:0] 1880/3561
+    [cuda:0] 2068/3561
+    [cuda:0] 2256/3561
+    [cuda:0] 2444/3561
+    [cuda:0] 2632/3561
+    [cuda:0] 2820/3561
+    [cuda:0] 3008/3561
+    [cuda:0] 3196/3561
+    [cuda:0] 3384/3561
+    [cuda:0] 3561/3561
+  cot: 3561 problems, 622s
+wrote outputs/prompting-ft/submission.csv: 3561 rows, 0 without a parsable answer (written as 0)
+
+COMPARE for make train: "ft / tool=0.873"
+all outputs in outputs/prompting-ft

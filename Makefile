@@ -17,6 +17,7 @@ RUN         ?= $(MODEL)-uk-math
 HF_REPO     ?= <hf-user>/$(RUN)
 COMPARE     ?=
 PROMPT_ARGS ?=
+TRAIN_ARGS  ?=
 PY          ?= uv run python
 
 -include .env
@@ -43,7 +44,7 @@ data:
 train:
 	@test -s outputs/sft.jsonl || { echo "outputs/sft.jsonl is missing: run make data first"; exit 1; }
 	$(LOG) $(PY) finetune/train.py --model $(MODEL) --data outputs/sft.jsonl --out checkpoints/$(RUN) \
-		--repo '$(HF_REPO)' $(if $(COMPARE),--compare "$(COMPARE)") 2>&1 | tee logs/train.log
+		--repo '$(HF_REPO)' $(if $(COMPARE),--compare "$(COMPARE)") --teacher $(TEACHER) --teacher-n $(N) $(TRAIN_ARGS) 2>&1 | tee logs/train.log
 
 finetune: data train
 

@@ -1,0 +1,7 @@
+,close,code_error,correct,decimal_shift,off_by_one,other,typical
+gemma3-4b/zero_shot,51,0,217,6,9,164,10
+gemma3-4b/few_shot,44,0,328,2,4,68,11
+gemma3-4b/tool,18,21,387,6,5,16,4
+mamay-4b/zero_shot,55,0,185,10,8,184,15
+mamay-4b/few_shot,37,0,334,5,10,55,16
+mamay-4b/tool,12,37,356,11,4,25,12

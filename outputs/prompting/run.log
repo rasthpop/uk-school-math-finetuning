@@ -1,0 +1,295 @@
+
+===== 2026-12-12 09:37:56  inference/prompting.py
+data: /workspace/uk-school-math-finetuning/data  output: /workspace/uk-school-math-finetuning/outputs/prompting  models: {'gemma3-4b': 'gemma-3-4b-it', 'mamay-4b': 'MamayLM-Gemma-3-4B-IT-v1.0'}
+GPU: 1 x NVIDIA RTX 6000 Ada Generation, 47 GB, bf16: True
+train 1069 / val 457 / test 3561; 29 skills
+formatter reproduces 1526/1526 gold answers
+  'Відповідь: **3,08** см.' -> 77/25
+  '17 748' -> 17748
+  'Отже, x = 17.\n\nВідповідь: 17' -> 17
+  '\\boxed{463/500}' -> 463/500
+  'Відповідь: 5 1/2' -> 11/2
+tool sandbox check: ('463/500', None)
+
+gemma3-4b on validation
+model 'gemma-3-4b-it': Hub google/gemma-3-4b-it
+loading google/gemma-3-4b-it (torch.bfloat16)
+Fetching 2 files:   0%|          | 0/2 [00:00<?, ?it/s]Fetching 2 files:  50%|█████     | 1/2 [00:07<00:07,  7.49s/it]Fetching 2 files: 100%|██████████| 2/2 [00:08<00:00,  3.91s/it]Fetching 2 files: 100%|██████████| 2/2 [00:08<00:00,  4.45s/it]
+Loading weights:   0%|          | 0/883 [00:00<?, ?it/s]Loading weights:   8%|▊         | 69/883 [00:00<00:01, 617.48it/s]Loading weights:  15%|█▌        | 134/883 [00:00<00:01, 629.82it/s]Loading weights:  24%|██▍       | 211/883 [00:00<00:00, 689.56it/s]Loading weights:  32%|███▏      | 281/883 [00:00<00:00, 652.37it/s]Loading weights:  39%|███▉      | 347/883 [00:00<00:00, 607.99it/s]Loading weights:  46%|████▋     | 409/883 [00:00<00:00, 591.92it/s]Loading weights:  72%|███████▏  | 633/883 [00:00<00:00, 1085.68it/s]Loading weights: 100%|██████████| 883/883 [00:00<00:00, 1056.55it/s]
+Fetching 8 files:   0%|          | 0/8 [00:00<?, ?it/s]Fetching 8 files:  25%|██▌       | 2/8 [00:00<00:00, 14.72it/s]Fetching 8 files: 100%|██████████| 8/8 [00:00<00:00,  7.86it/s]Fetching 8 files: 100%|██████████| 8/8 [00:00<00:00,  8.14it/s]
+Fetching 7 files:   0%|          | 0/7 [00:00<?, ?it/s]Fetching 7 files:  29%|██▊       | 2/7 [00:00<00:00, 14.15it/s]Fetching 7 files: 100%|██████████| 7/7 [00:00<00:00,  6.86it/s]Fetching 7 files: 100%|██████████| 7/7 [00:00<00:00,  7.16it/s]
+    [cuda:0] batch of 256 sequences
+    [cuda:0] 256/457
+    [cuda:0] 457/457
+  zero_shot: 457 problems, 7s
+    [cuda:0] batch of 184 sequences
+    [cuda:0] 184/457
+    [cuda:0] 368/457
+    [cuda:0] 457/457
+  few_shot: 457 problems, 25s
+    [cuda:0] batch of 23 sequences
+    [cuda:0] 23/457
+    [cuda:0] 46/457
+    [cuda:0] 69/457
+    [cuda:0] 92/457
+    [cuda:0] 115/457
+    [cuda:0] 138/457
+    [cuda:0] 161/457
+    [cuda:0] 184/457
+    [cuda:0] 207/457
+    [cuda:0] 230/457
+    [cuda:0] 253/457
+    [cuda:0] 276/457
+    [cuda:0] 299/457
+    [cuda:0] 322/457
+    [cuda:0] 345/457
+    [cuda:0] 368/457
+    [cuda:0] 391/457
+    [cuda:0] 414/457
+    [cuda:0] 437/457
+    [cuda:0] 457/457
+  tool: 457 problems, 123s
+
+mamay-4b on validation
+model 'MamayLM-Gemma-3-4B-IT-v1.0': Hub INSAIT-Institute/MamayLM-Gemma-3-4B-IT-v1.0
+loading INSAIT-Institute/MamayLM-Gemma-3-4B-IT-v1.0 (torch.bfloat16)
+Fetching 2 files:   0%|          | 0/2 [00:00<?, ?it/s]Fetching 2 files:  50%|█████     | 1/2 [00:19<00:19, 19.82s/it]Fetching 2 files: 100%|██████████| 2/2 [00:25<00:00, 11.27s/it]Fetching 2 files: 100%|██████████| 2/2 [00:25<00:00, 12.55s/it]
+Loading weights:   0%|          | 0/883 [00:00<?, ?it/s]Loading weights:   5%|▍         | 44/883 [00:00<00:01, 427.30it/s]Loading weights:  14%|█▎        | 121/883 [00:00<00:01, 609.22it/s]Loading weights:  23%|██▎       | 199/883 [00:00<00:01, 670.40it/s]Loading weights:  31%|███▏      | 276/883 [00:00<00:00, 699.28it/s]Loading weights:  40%|████      | 355/883 [00:00<00:00, 725.01it/s]Loading weights:  49%|████▉     | 433/883 [00:00<00:00, 738.35it/s]Loading weights:  90%|████████▉ | 793/883 [00:00<00:00, 1653.02it/s]Loading weights: 100%|██████████| 883/883 [00:00<00:00, 1187.36it/s]
+    [cuda:0] batch of 256 sequences
+    [cuda:0] 256/457
+    [cuda:0] 457/457
+  zero_shot: 457 problems, 6s
+    [cuda:0] batch of 184 sequences
+    [cuda:0] 184/457
+    [cuda:0] 368/457
+    [cuda:0] 457/457
+  few_shot: 457 problems, 23s
+    [cuda:0] batch of 23 sequences
+    [cuda:0] 23/457
+    [cuda:0] 46/457
+    [cuda:0] 69/457
+    [cuda:0] 92/457
+    [cuda:0] 115/457
+    [cuda:0] 138/457
+    [cuda:0] 161/457
+    [cuda:0] 184/457
+    [cuda:0] 207/457
+    [cuda:0] 230/457
+    [cuda:0] 253/457
+    [cuda:0] 276/457
+    [cuda:0] 299/457
+    [cuda:0] 322/457
+    [cuda:0] 345/457
+    [cuda:0] 368/457
+    [cuda:0] 391/457
+    [cuda:0] 414/457
+    [cuda:0] 437/457
+    [cuda:0] 457/457
+  tool: 457 problems, 140s
+
+validation accuracy (457 problems)
+           gemma3-4b  mamay-4b
+zero_shot      0.475     0.405
+few_shot       0.718     0.731
+tool           0.847     0.779
+best: gemma3-4b / tool = 0.847
+
+share of problems with a parsable answer
+           gemma3-4b  mamay-4b
+zero_shot      1.000     1.000
+few_shot       1.000     1.000
+tool           0.954     0.919
+
+accuracy per skill
+              n  gemma3-4b/zero_shot  gemma3-4b/few_shot  gemma3-4b/tool  mamay-4b/zero_shot  mamay-4b/few_shot  mamay-4b/tool
+skill                                                                                                                         
+AVG          18                 0.06                0.06            1.00                0.00               0.44           1.00
+D-ADD        16                 1.00                1.00            1.00                1.00               1.00           0.81
+D-MUL10      18                 0.94                1.00            0.72                0.94               1.00           0.11
+D-SUB        18                 0.50                1.00            0.67                0.11               1.00           0.78
+EQ-ADD-SUB   18                 0.83                0.94            0.83                0.28               0.94           0.78
+EQ-MUL       16                 0.25                0.75            0.81                0.38               0.81           0.56
+F-MIXED      10                 0.00                0.20            0.00                0.10               0.20           0.20
+F-REDUCE     17                 0.00                0.53            0.65                0.00               0.59           0.41
+G-AREA        5                 1.00                1.00            1.00                1.00               1.00           0.20
+G-PERIM       4                 0.00                1.00            1.00                0.50               1.00           1.00
+G-VOL        13                 0.69                1.00            1.00                0.46               1.00           1.00
+MOTION       18                 0.50                0.94            1.00                0.56               0.89           1.00
+N-ADD-MULTI  18                 1.00                1.00            1.00                0.72               1.00           1.00
+N-DIV-MULTI  17                 0.94                1.00            0.94                1.00               1.00           0.94
+N-DIVREM     17                 0.18                0.35            0.41                0.24               0.82           0.59
+N-DIVTEST    18                 0.17                0.39            1.00                0.33               0.28           1.00
+N-GCD        15                 0.40                1.00            1.00                0.40               0.93           0.73
+N-LCM        13                 0.62                0.77            1.00                0.23               0.69           0.92
+N-MUL-MULTI  18                 0.33                0.50            1.00                0.22               0.33           1.00
+N-ORDER      18                 0.17                0.11            1.00                0.11               0.06           0.89
+N-POWER      13                 0.23                0.23            1.00                0.23               0.23           0.92
+N-ROUND      18                 0.61                0.78            0.28                0.61               0.89           0.39
+N-SUB-MULTI  18                 0.94                1.00            1.00                0.78               1.00           1.00
+P-PCT        18                 0.50                1.00            0.72                0.17               0.89           0.50
+U-LEN        17                 0.41                0.88            0.76                0.18               0.76           0.76
+U-MASS       17                 0.29                0.82            0.76                0.35               0.88           0.76
+U-TIME       15                 0.47                0.67            1.00                0.40               0.67           1.00
+WORD-1       18                 0.50                0.94            1.00                0.56               0.94           0.94
+WORD-2       18                 0.06                0.17            1.00                0.22               0.11           1.00
+
+error labels
+label                close  code_error  correct  decimal_shift  off_by_one  other  typical
+gemma3-4b/zero_shot     51           0      217              6           9    164       10
+gemma3-4b/few_shot      44           0      328              2           4     68       11
+gemma3-4b/tool          18          21      387              6           5     16        4
+mamay-4b/zero_shot      55           0      185             10           8    184       15
+mamay-4b/few_shot       37           0      334              5          10     55       16
+mamay-4b/tool           12          37      356             11           4     25       12
+
+most frequent typical errors (best strategy of each model)
+         model      skill    typical_error  count
+ mamay-4b/tool    F-MIXED   remainder_only      6
+ mamay-4b/tool    N-ROUND          cut_off      2
+gemma3-4b/tool     EQ-MUL multiply_instead      1
+gemma3-4b/tool EQ-ADD-SUB subtract_instead      1
+gemma3-4b/tool   N-DIVREM quotient_instead      1
+gemma3-4b/tool    N-ROUND          cut_off      1
+ mamay-4b/tool EQ-ADD-SUB subtract_instead      1
+ mamay-4b/tool    D-MUL10  one_place_short      1
+ mamay-4b/tool     EQ-MUL   divide_instead      1
+ mamay-4b/tool      P-PCT   forgot_hundred      1
+
+where reasoning helps: best strategy minus zero_shot, per skill
+             gemma3-4b: tool - zero_shot  mamay-4b: tool - zero_shot
+skill                                                               
+N-ROUND                            -0.33                       -0.22
+D-MUL10                            -0.22                       -0.83
+F-MIXED                            +0.00                       +0.10
+D-ADD                              +0.00                       -0.19
+N-ADD-MULTI                        +0.00                       +0.28
+N-DIV-MULTI                        +0.00                       -0.06
+G-AREA                             +0.00                       -0.80
+EQ-ADD-SUB                         +0.00                       +0.50
+N-SUB-MULTI                        +0.06                       +0.22
+D-SUB                              +0.17                       +0.67
+P-PCT                              +0.22                       +0.33
+N-DIVREM                           +0.24                       +0.35
+G-VOL                              +0.31                       +0.54
+U-LEN                              +0.35                       +0.59
+N-LCM                              +0.38                       +0.69
+U-MASS                             +0.47                       +0.41
+WORD-1                             +0.50                       +0.39
+MOTION                             +0.50                       +0.44
+U-TIME                             +0.53                       +0.60
+EQ-MUL                             +0.56                       +0.19
+N-GCD                              +0.60                       +0.33
+F-REDUCE                           +0.65                       +0.41
+N-MUL-MULTI                        +0.67                       +0.78
+N-POWER                            +0.77                       +0.69
+N-DIVTEST                          +0.83                       +0.67
+N-ORDER                            +0.83                       +0.78
+WORD-2                             +0.94                       +0.78
+AVG                                +0.94                       +1.00
+G-PERIM                            +1.00                       +0.50
+
+=== gemma3-4b / tool: 70 wrong
+--- [other] D-MUL10: Обчисли: 162,4 : 100
+    gold '1.624', predicted '1'
+    reply: "```python\nfrom decimal import Decimal\nfrom fractions import Fraction\n\nnum = Decimal('162.4')\nden = Decimal('100')\n\nresult = num / den\n\nanswer = int(result)\n```"
+--- [other] D-MUL10: Обчисли: 3,139 : 100
+    gold '0.03139', predicted '0'
+    reply: "```python\nfrom decimal import Decimal\nfrom fractions import Fraction\n\nnumerator = Decimal('3.139')\ndenominator = Decimal('100')\n\nresult = numerator / denominator\n\nanswer = int(result)\n```"
+--- [close] D-MUL10: Обчисли: 8,234 × 100
+    gold '823.4', predicted '823'
+    reply: "```python\nfrom decimal import Decimal\n\n# Обчислення 8.234 * 100\nnumber = Decimal('8.234')\nresult = number * Decimal('100')\n\n# Збереження результату в змінну answer\nanswer = int(result)\n```"
+--- [close] D-MUL10: Обчисли: 604,7 : 10
+    gold '60.47', predicted '60'
+    reply: "```python\nfrom decimal import Decimal\nfrom fractions import Fraction\n\nnum = Decimal('604.7')\nden = Decimal('10')\n\nresult = num / den\n\nanswer = int(result)\n```"
+--- [code_error] EQ-ADD-SUB: Розв'яжи рівняння: x - 375 = 101
+    gold '476', predicted ''
+    reply: "```python\nfrom fractions import Fraction\nfrom decimal import Decimal\n\nx = Decimal(x - 375)\nx = Decimal(x).quantize(Decimal('1.00'))\nanswer = int(x)\n```"
+--- [typical:subtract_instead] EQ-ADD-SUB: Розв'яжи рівняння: x - 251 = 234
+    gold '485', predicted '17'
+    reply: '```python\nfrom fractions import Fraction\nfrom decimal import Decimal\n\nx = Decimal(251) - Decimal(234)\nanswer = x\n```'
+--- [typical:multiply_instead] EQ-MUL: Розв'яжи рівняння: 11 × x = 286
+    gold '26', predicted '3146'
+    reply: '```python\nfrom fractions import Fraction\nfrom decimal import Decimal\n\nx = Decimal(11) * Decimal(286)\nanswer = x\n```'
+--- [code_error] EQ-MUL: Розв'яжи рівняння: 57 : x = 3
+    gold '19', predicted ''
+    reply: "```python\nfrom fractions import Fraction\nfrom decimal import Decimal\n\n# Розв'язуємо рівняння 57 : x = 3\n# x = 57 / 3\n# x = 19\n\n# Використовуємо Fraction для точного представлення цілого числа\nx = Fraction(57, 3)\n\n# Перетворюємо Fraction на Decimal для отримання остаточної відповіді\nanswer = Decimal(x)\n\nprint(answer)\n```"
+--- [off_by_one] N-ROUND: Округли число 17611 до десятків.
+    gold '17610', predicted '17611'
+    reply: "```python\nfrom decimal import Decimal\n\nnumber = Decimal(17611)\nrounded_number = number.quantize(Decimal('10'))\nanswer = int(rounded_number)\n```"
+--- [off_by_one] N-ROUND: Округли число 2971 до десятків.
+    gold '2970', predicted '2971'
+    reply: '```python\nfrom decimal import Decimal\nfrom fractions import Fraction\n\ndef round_to_tens(number):\n  """Округляє число до десятків.\n\n  Args:\n    number: Число для округлення.\n\n  Returns:\n    Округлене число.\n  """\n  decimal_number = Decimal(str(number))\n  rounded_decimal = decimal_number.quantize(Decimal(\'0.10\'))\n  return int(rounded_decimal)\n\nnumber = 2971\nanswer = round_to_tens(number)\nprint(answe'
+--- [decimal_shift] U-LEN: Переведи 25 см у міліметри.
+    gold '250', predicted '2500'
+    reply: '```python\nfrom decimal import Decimal\n\ndef cm_to_mm(cm):\n  """Перетворює сантиметри в міліметри."""\n  mm = Decimal(cm) * Decimal(100)\n  return mm\n\ncm = 25\nmm = cm_to_mm(cm)\nanswer = mm\nprint(answer)\n```'
+--- [decimal_shift] U-LEN: Переведи 36 дм у сантиметри.
+    gold '360', predicted '3600'
+    reply: '```python\nfrom fractions import Fraction\nfrom decimal import Decimal\n\ndm = Decimal(36)\ncm = dm * Decimal(100)\nanswer = cm\n```'
+
+=== mamay-4b / tool: 101 wrong
+--- [other] D-ADD: Обчисли: 9,6 + 9,5
+    gold '19.1', predicted '3.3'
+    reply: '```python\nfrom fractions import Fraction\nfrom decimal import Decimal\n\n# Використовуємо Fraction для дробів\nnum1 = Fraction(9, 6)\nnum2 = Fraction(9, 5)\nanswer = num1 + num2\n\n# Використовуємо Decimal для десяткових чисел\nnum3 = Decimal(\'9.6\')\nnum4 = Decimal(\'9.5\')\nanswer2 = num3 + num4\n\n# Виводимо результати\nprint("Результат з Fraction:", answer)\nprint("Результат з Decimal:", answer2)\n```'
+--- [code_error] D-ADD: Обчисли: 7,5 + 9,5
+    gold '17', predicted ''
+    reply: '```python\nimport fractions\nimport decimal\n\n# Використовуємо fractions.Fraction для звичайних дробів\nnumerator1 = 7\ndenominator1 = 5\nfraction1 = fractions.Fraction(numerator1, denominator1)\n\n# Використовуємо decimal.Decimal для десяткових чисел\nnumerator2 = 9\ndenominator2 = 5\ndecimal1 = decimal.Decimal(numerator2) / decimal.Decimal(denominator2)\n\n# Обчислюємо суму\nanswer = fraction1 + decimal1\n\npri'
+--- [code_error] D-ADD: Обчисли: 9,4 + 8,6
+    gold '18', predicted ''
+    reply: '```python\nfrom fractions import Fraction\nfrom decimal import Decimal\n\n# Використовуємо Fraction для звичайних дробів\nnum1 = Fraction(9, 4)\nnum2 = Fraction(8, 6)\n\n# Обчислюємо суму\nsum_fraction = num1 + num2\n\n# Перетворюємо Fraction на Decimal для точного обчислення\nanswer = Decimal(sum_fraction)\n\nprint(answer)\n```'
+--- [decimal_shift] D-MUL10: Обчисли: 711,8 × 100
+    gold '71180', predicted '71.18'
+    reply: '```python\nfrom fractions import Fraction\nfrom decimal import Decimal\n\n# Використовуємо Fraction для точного представлення дробу\nnumerator = 7118\ndenominator = 100\nresult = Fraction(numerator, denominator)\n\n# Або використовуємо Decimal для точного представлення десяткового числа\nresult_decimal = Decimal(711.8) * Decimal(100)\n\n# Зберігаємо остаточну відповідь у змінній answer\nanswer = result\n```'
+--- [typical:one_place_short] D-MUL10: Обчисли: 8,234 × 100
+    gold '823.4', predicted '82.34'
+    reply: '```python\nfrom fractions import Fraction\nfrom decimal import Decimal\n\n# Використовуємо Fraction для точного представлення дробів\nnumerator = 8234\ndenominator = 100\nresult_fraction = Fraction(numerator, denominator)\n\n# Використовуємо Decimal для точного представлення десяткових чисел\nresult_decimal = Decimal(8.234) * Decimal(100)\n\n# Зберігаємо остаточну відповідь у змінній answer\nanswer = result_fr'
+--- [other] D-MUL10: Обчисли: 604,7 : 10
+    gold '60.47', predicted '4398046511104'
+    reply: '```python\nfrom fractions import Fraction\nfrom decimal import Decimal\n\n# Використовуємо Fraction для точного обчислення звичайного дробу\nresult = Fraction(604.7).as_integer_ratio()[1] / Fraction(10).as_integer_ratio()[1]\n\n# Використовуємо Decimal для точного обчислення десяткового дробу\nresult_decimal = Decimal(604.7) / Decimal(10)\n\n# Зберігаємо остаточну відповідь у змінній answer\nanswer = result\n'
+--- [decimal_shift] D-MUL10: Обчисли: 7,154 : 1000
+    gold '0.007154', predicted '7.154'
+    reply: "```python\nfrom fractions import Fraction\nfrom decimal import Decimal\n\n# Використовуємо Fraction для точного обчислення звичайного дробу\nresult = Fraction(7154, 1000)\n\n# Використовуємо Decimal для точного обчислення десяткового дробу\nresult_decimal = Decimal('7.154') / Decimal('1000')\n\n# Зберігаємо остаточну відповідь у змінній answer\nanswer = result\n```"
+--- [typical:subtract_instead] EQ-ADD-SUB: Розв'яжи рівняння: x - 322 = 8
+    gold '330', predicted '314'
+    reply: "```python\nfrom fractions import Fraction\nfrom decimal import Decimal\n\n# Визначення змінних\nx = Decimal('0')\n\n# Розв'язання рівняння\nx = x + 322\nx = x - 8\n\n# Збереження остаточної відповіді\nanswer = x\n\n# Виведення результату\nprint(answer)\n```"
+--- [close] N-DIVREM: Знайди неповну частку від ділення 172 на 10.
+    gold '17', predicted '86/5'
+    reply: '```python\nfrom fractions import Fraction\nfrom decimal import Decimal\n\n# Обчислення неповної частки\nanswer = Decimal(172) / Decimal(10)\n\n# Перетворення на Fraction для точного представлення\nanswer = Fraction(answer).limit_denominator()\n\n# Виведення результату\nprint(answer)\n```'
+--- [close] N-DIVREM: Знайди неповну частку від ділення 249 на 10.
+    gold '24', predicted '249/10'
+    reply: '```python\nfrom fractions import Fraction\nfrom decimal import Decimal\n\n# Обчислення неповної частки\nanswer = Decimal(249) / Decimal(10)\n\n# Перетворення на Fraction для точного представлення\nanswer = Fraction(answer).limit_denominator()\n\nprint(answer)\n```'
+--- [off_by_one] N-ROUND: Округли число 17611 до десятків.
+    gold '17610', predicted '17611'
+    reply: "```python\nfrom fractions import Fraction\nfrom decimal import Decimal\n\nnumber = 17611\n\n# Округлення до десятків\nrounded_number = Decimal(number).quantize(Decimal('10'))\n\nanswer = int(rounded_number)\n\nprint(answer)\n```"
+--- [off_by_one] N-ROUND: Округли число 2971 до десятків.
+    gold '2970', predicted '2971'
+    reply: "```python\nfrom fractions import Fraction\nfrom decimal import Decimal\n\nnumber = 2971\n\n# Округлення до десятків\nrounded_number = Decimal(number).quantize(Decimal('10'))\n\nanswer = int(rounded_number)\n\nprint(answer)\n```"
+
+predicting test with gemma3-4b / tool
+model 'gemma-3-4b-it': Hub google/gemma-3-4b-it
+loading google/gemma-3-4b-it (torch.bfloat16)
+Loading weights:   0%|          | 0/883 [00:00<?, ?it/s]Loading weights:   6%|▌         | 55/883 [00:00<00:01, 527.78it/s]Loading weights:  12%|█▏        | 108/883 [00:00<00:01, 503.26it/s]Loading weights:  18%|█▊        | 161/883 [00:00<00:01, 506.24it/s]Loading weights:  25%|██▌       | 225/883 [00:00<00:01, 554.05it/s]Loading weights:  32%|███▏      | 281/883 [00:00<00:01, 540.93it/s]Loading weights:  38%|███▊      | 336/883 [00:00<00:01, 512.89it/s]Loading weights:  44%|████▍     | 388/883 [00:00<00:01, 494.50it/s]Loading weights:  50%|████▉     | 438/883 [00:00<00:00, 474.77it/s]Loading weights:  73%|███████▎  | 646/883 [00:00<00:00, 926.91it/s]Loading weights: 100%|██████████| 883/883 [00:01<00:00, 819.77it/s]
+    [cuda:0] batch of 193 sequences
+    [cuda:0] 193/3561
+    [cuda:0] 386/3561
+    [cuda:0] 579/3561
+    [cuda:0] 772/3561
+    [cuda:0] 965/3561
+    [cuda:0] 1158/3561
+    [cuda:0] 1351/3561
+    [cuda:0] 1544/3561
+    [cuda:0] 1737/3561
+    [cuda:0] 1930/3561
+    [cuda:0] 2123/3561
+    [cuda:0] 2316/3561
+    [cuda:0] 2509/3561
+    [cuda:0] 2702/3561
+    [cuda:0] 2895/3561
+    [cuda:0] 3088/3561
+    [cuda:0] 3281/3561
+    [cuda:0] 3474/3561
+    [cuda:0] 3561/3561
+  tool: 3561 problems, 264s
+wrote /workspace/uk-school-math-finetuning/outputs/prompting/submission.csv: 3561 rows, 113 without a parsable answer (written as 0)
+
+COMPARE for make train: "gemma3-4b / tool=0.847"
+all outputs in /workspace/uk-school-math-finetuning/outputs/prompting

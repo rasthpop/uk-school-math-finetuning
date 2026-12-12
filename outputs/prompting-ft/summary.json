@@ -1,0 +1,40 @@
+{
+  "n_val": 457,
+  "best_model": "ft",
+  "best_strategy": "tool",
+  "best_accuracy": 0.8730853391684902,
+  "accuracy": {
+    "ft": {
+      "tool": 0.8730853391684902
+    }
+  },
+  "compare_for_train": "ft / tool=0.873",
+  "models": {
+    "ft": "checkpoints/gemma-3-4b-it-uk-math"
+  },
+  "args": {
+    "models": [
+      "ft=checkpoints/gemma-3-4b-it-uk-math"
+    ],
+    "strategies": [
+      "tool"
+    ],
+    "data_dir": "/workspace/uk-school-math-finetuning/data",
+    "out": "outputs/prompting-ft",
+    "limit": 0,
+    "sc_n": 5,
+    "few_shot_k": 4,
+    "batch_size": 0,
+    "max_new_tokens": 768,
+    "dtype": "auto",
+    "submit": "ft/cot",
+    "submit_limit": 0,
+    "skip_test": false
+  },
+  "submission": {
+    "model": "ft",
+    "strategy": "cot",
+    "rows": 3561,
+    "no_answer": 0
+  }
+}

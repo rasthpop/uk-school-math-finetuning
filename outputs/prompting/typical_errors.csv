@@ -1,0 +1,11 @@
+model,skill,typical_error,count
+mamay-4b/tool,F-MIXED,remainder_only,6
+mamay-4b/tool,N-ROUND,cut_off,2
+gemma3-4b/tool,EQ-MUL,multiply_instead,1
+gemma3-4b/tool,EQ-ADD-SUB,subtract_instead,1
+gemma3-4b/tool,N-DIVREM,quotient_instead,1
+gemma3-4b/tool,N-ROUND,cut_off,1
+mamay-4b/tool,EQ-ADD-SUB,subtract_instead,1
+mamay-4b/tool,D-MUL10,one_place_short,1
+mamay-4b/tool,EQ-MUL,divide_instead,1
+mamay-4b/tool,P-PCT,forgot_hundred,1

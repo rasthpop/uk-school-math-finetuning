@@ -9,6 +9,7 @@ prompting notebook; --compare adds the best prompting result from the notebook t
 """
 
 import argparse
+import gc
 import json
 import math
 import os
@@ -20,7 +21,8 @@ import torch
 from peft import LoraConfig, get_peft_model
 from transformers import Trainer, TrainingArguments
 
-from utils import ROOT, by_memory, cot_prompt, find_model, generate, is_correct, load_model, load_split, require_gpu
+from utils import (HUB_IDS, ROOT, by_memory, cot_prompt, find_model, generate, is_correct, load_model, load_split,
+                   require_gpu)
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--model", required=True, help="a path, a Hub id, or a short name from utils.HUB_IDS")
@@ -29,6 +31,11 @@ ap.add_argument("--data", default="outputs/sft.jsonl")
 ap.add_argument("--out", required=True)
 ap.add_argument("--repo", default="<hf-user>/<model-name>", help="for the model card")
 ap.add_argument("--compare", action="append", default=[], help='"label=accuracy" rows for the card')
+# How the data was made (finetune/make_data.py settings), for the model card:
+ap.add_argument("--teacher", default="MamayLM-Gemma-3-12B-IT-v2.0", help="teacher that wrote --data")
+ap.add_argument("--teacher-n", type=int, default=8, help="solutions sampled per problem")
+ap.add_argument("--teacher-temperature", type=float, default=0.8)
+ap.add_argument("--per-problem", type=int, default=2, help="correct solutions kept per problem")
 ap.add_argument("--epochs", type=float, default=2)
 ap.add_argument("--lr", type=float, default=1e-4)
 ap.add_argument("--lora-r", type=int, default=16)
@@ -41,7 +48,6 @@ require_gpu()
 # The 262k-token vocabulary makes the logits the largest activation: fit the batch to the card.
 args.batch_size = args.batch_size or by_memory([(70, 8), (40, 4), (20, 2)], 1)
 args.grad_accum = args.grad_accum or max(1, 16 // args.batch_size)
-print(f"batch {args.batch_size} x grad accum {args.grad_accum}")
 out = Path(args.out)
 base_path = find_model(args.model)
 
@@ -83,21 +89,51 @@ targets = [n for n, m in model.named_modules() if isinstance(m, torch.nn.Linear)
 model = get_peft_model(model, LoraConfig(r=args.lora_r, lora_alpha=2 * args.lora_r, lora_dropout=0.05,
                                          target_modules=targets, task_type="CAUSAL_LM"))
 model.print_trainable_parameters()
-steps = math.ceil(len(examples) / (args.batch_size * args.grad_accum) * args.epochs)
-trainer = Trainer(
-    model=model,
-    train_dataset=examples,
-    data_collator=collate,
-    args=TrainingArguments(
-        output_dir=str(out / "trainer"), num_train_epochs=args.epochs, learning_rate=args.lr,
-        per_device_train_batch_size=args.batch_size, gradient_accumulation_steps=args.grad_accum,
-        warmup_steps=max(1, steps // 20), lr_scheduler_type="cosine", logging_steps=10,
-        bf16=torch.cuda.is_available(), use_cpu=not torch.cuda.is_available(),
-        gradient_checkpointing=True, gradient_checkpointing_kwargs={"use_reentrant": False},
-        save_strategy="no", remove_unused_columns=False, report_to="none",
-    ),
-)
-train_loss = trainer.train().training_loss
+lora_init = {k: v.detach().clone() for k, v in model.state_dict().items() if "lora_" in k}
+
+
+def make_trainer():
+    steps = math.ceil(len(examples) / (args.batch_size * args.grad_accum) * args.epochs)
+    return Trainer(
+        model=model,
+        train_dataset=examples,
+        data_collator=collate,
+        args=TrainingArguments(
+            output_dir=str(out / "trainer"), num_train_epochs=args.epochs, learning_rate=args.lr,
+            per_device_train_batch_size=args.batch_size, gradient_accumulation_steps=args.grad_accum,
+            warmup_steps=max(1, steps // 20), lr_scheduler_type="cosine", logging_steps=10,
+            bf16=torch.cuda.is_available(), use_cpu=not torch.cuda.is_available(),
+            gradient_checkpointing=True, gradient_checkpointing_kwargs={"use_reentrant": False},
+            save_strategy="no", remove_unused_columns=False, report_to="none",
+        ),
+    )
+
+
+def free_gpu():
+    gc.collect()
+    if torch.cuda.is_available():
+        torch.cuda.empty_cache()
+
+
+# Out of GPU memory: halve the batch, double the accumulation (same effective batch), start over.
+while True:
+    print(f"training: batch {args.batch_size} x grad accum {args.grad_accum}")
+    trainer = make_trainer()
+    try:
+        train_loss = trainer.train().training_loss
+        break
+    except torch.cuda.OutOfMemoryError:
+        if args.batch_size == 1:
+            raise SystemExit("out of GPU memory even with batch 1: lower --max-len, or check nvidia-smi for "
+                             "another process using the GPU")
+        args.batch_size //= 2
+        args.grad_accum *= 2
+        print(f"out of GPU memory: retrying with batch {args.batch_size} x grad accum {args.grad_accum}")
+        del trainer
+        free_gpu()
+        model.load_state_dict(lora_init, strict=False)  # back to the initial LoRA weights
+del trainer  # optimizer state; generation below sizes its batches by the free memory
+free_gpu()
 
 # ---- merge and save a full model ----------------------------------------------------------------
 model.save_pretrained(out / "adapter")  # small; kept so a failure below does not lose the training run
@@ -105,9 +141,14 @@ model = model.merge_and_unload().eval()
 model.gradient_checkpointing_disable()
 model.save_pretrained(out)
 tok.save_pretrained(out)
-for f in ("preprocessor_config.json", "processor_config.json", "chat_template.jinja", "chat_template.json"):
-    if (Path(base_path) / f).exists() and not (out / f).exists():
-        shutil.copy2(Path(base_path) / f, out / f)
+extra = ["preprocessor_config.json", "processor_config.json", "chat_template.jinja", "chat_template.json"]
+src = Path(base_path)
+if not src.is_dir():  # a Hub id: the files of its cached snapshot
+    from huggingface_hub import snapshot_download
+    src = Path(snapshot_download(base_path, allow_patterns=extra))
+for f in extra:
+    if (src / f).exists() and not (out / f).exists():
+        shutil.copy2(src / f, out / f)
 shutil.rmtree(out / "trainer", ignore_errors=True)
 shutil.rmtree(out / "adapter", ignore_errors=True)  # the merged model is saved
 
@@ -130,6 +171,9 @@ for c in args.compare:
     rows.append(f"| {label.strip()} | prompting | {float(acc):.3f} |")
 skills = "\n".join(f"| {s} | {a:.3f} |" for s, a in results["per_skill"].items())
 n_examples = len(examples)
+n_problems = len({json.loads(line)["id"] for line in open(args.data, encoding="utf-8")})
+n_train = len(load_split()[0])
+teacher = HUB_IDS.get(args.teacher, args.teacher)
 (out / "README.md").write_text(f"""---
 base_model: {args.base_hub_id}
 library_name: transformers
@@ -147,9 +191,16 @@ tags: [math, ukrainian, lora, sft]
 - **Method:** LoRA SFT (r={args.lora_r}, alpha={2 * args.lora_r}, dropout 0.05, attention + MLP projections of the
   language model), {args.epochs} epochs, lr {args.lr}, effective batch {args.batch_size * args.grad_accum}, bf16;
   the adapter is merged into this checkpoint.
-- **Data:** {n_examples} step-by-step solutions to problems in the train part of the competition's `train.csv`
-  (70% of each skill, seed 42), written by a teacher model and **kept only if the final answer matches the gold answer**.
 - Final training loss: {train_loss:.4f}.
+
+## Training data (synthetic, verified)
+{n_examples} step-by-step solutions to {n_problems} of the {n_train} problems in the train part of the competition's
+`train.csv` (70% of each skill, seed 42; the validation problems were never used to make data).
+- **Teacher:** [`{teacher}`](https://huggingface.co/{teacher}) sampled {args.teacher_n} solutions per problem
+  (temperature {args.teacher_temperature}, top-p 0.95) with the step-by-step prompt shown under Usage.
+- **Filter:** a solution was kept only if it ends with a `Відповідь:` line and **its answer equals the gold answer**;
+  up to {args.per_problem} distinct correct solutions per problem, shortest first. Problems the teacher never solved are absent.
+- **Format:** chat format of the base model, user = prompt, assistant = solution; loss only on the solution tokens.
 
 ## Evaluation
 Accuracy on the held-out validation split (30% of `train.csv` from each skill, {len(val)} problems, never used for training).

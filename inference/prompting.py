@@ -44,12 +44,13 @@ import pandas as pd  # noqa: E402
 import torch  # noqa: E402
 
 DEFAULT_MODELS = ["gemma3-4b=gemma-3-4b-it", "mamay-4b=MamayLM-Gemma-3-4B-IT-v1.0"]
-STRATEGIES = ["zero_shot", "few_shot", "tool"]
+ALL_STRATEGIES = ["zero_shot", "few_shot", "cot", "plan_solve", "self_consistency", "tool"]
+STRATEGIES = ["zero_shot", "few_shot", "tool"]  # run by default; any of ALL_STRATEGIES via --strategies
 
 ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
 ap.add_argument("--models", nargs="+", default=DEFAULT_MODELS,
                 help="name=source; source is a path, a Hub id, or a short name from finetune/utils.py HUB_IDS")
-ap.add_argument("--strategies", nargs="+", default=STRATEGIES, choices=STRATEGIES)
+ap.add_argument("--strategies", nargs="+", default=STRATEGIES, choices=ALL_STRATEGIES)
 ap.add_argument("--data-dir", default=str(ROOT / "data"))
 ap.add_argument("--out", default=str(ROOT / "outputs" / "prompting"))
 ap.add_argument("--limit", type=int, default=0, help="evaluate on this many validation problems (spread over skills)")

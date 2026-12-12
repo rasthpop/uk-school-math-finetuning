@@ -1,0 +1,51 @@
+{
+  "n_val": 457,
+  "best_model": "gemma3-4b",
+  "best_strategy": "tool",
+  "best_accuracy": 0.8468271334792122,
+  "accuracy": {
+    "gemma3-4b": {
+      "zero_shot": 0.474835886214442,
+      "few_shot": 0.7177242888402626,
+      "tool": 0.8468271334792122
+    },
+    "mamay-4b": {
+      "zero_shot": 0.4048140043763676,
+      "few_shot": 0.7308533916849015,
+      "tool": 0.7789934354485777
+    }
+  },
+  "compare_for_train": "gemma3-4b / tool=0.847",
+  "models": {
+    "gemma3-4b": "gemma-3-4b-it",
+    "mamay-4b": "MamayLM-Gemma-3-4B-IT-v1.0"
+  },
+  "args": {
+    "models": [
+      "gemma3-4b=gemma-3-4b-it",
+      "mamay-4b=MamayLM-Gemma-3-4B-IT-v1.0"
+    ],
+    "strategies": [
+      "zero_shot",
+      "few_shot",
+      "tool"
+    ],
+    "data_dir": "/workspace/uk-school-math-finetuning/data",
+    "out": "/workspace/uk-school-math-finetuning/outputs/prompting",
+    "limit": 0,
+    "sc_n": 5,
+    "few_shot_k": 4,
+    "batch_size": 0,
+    "max_new_tokens": 768,
+    "dtype": "auto",
+    "submit": "best",
+    "submit_limit": 0,
+    "skip_test": false
+  },
+  "submission": {
+    "model": "gemma3-4b",
+    "strategy": "tool",
+    "rows": 3561,
+    "no_answer": 113
+  }
+}

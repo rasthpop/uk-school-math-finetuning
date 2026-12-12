@@ -1,0 +1,5 @@
+model,skill,typical_error,count
+ft/tool,EQ-MUL,divide_instead,2
+ft/tool,EQ-ADD-SUB,subtract_instead,1
+ft/tool,F-MIXED,remainder_only,1
+ft/tool,U-LEN,wrong_direction,1
