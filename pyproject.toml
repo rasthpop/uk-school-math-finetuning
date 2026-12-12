@@ -1,0 +1,28 @@
+[project]
+name = "uk-school-math"
+version = "0.1.0"
+description = "UCU AI 2026 HW4: prompting and LoRA fine-tuning of small LLMs on Ukrainian school math"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "torch>=2.6",
+    "transformers>=4.56",
+    "accelerate",
+    "peft",
+    "huggingface_hub",
+    "pandas",
+    "matplotlib",
+]
+
+[tool.uv]
+package = false                               # scripts, not an installable package
+environments = ["sys_platform == 'linux'"]    # GPU boxes only: keeps the lock to Linux wheels
+
+# CUDA 12.8 build of torch: Ampere through Blackwell (RTX 30xx-50xx, A100, H100, L40S),
+# needs a host driver for CUDA >= 12.8 (Vast shows it as "Max CUDA").
+[tool.uv.sources]
+torch = { index = "pytorch-cu128" }
+
+[[tool.uv.index]]
+name = "pytorch-cu128"
+url = "https://download.pytorch.org/whl/cu128"
+explicit = true
