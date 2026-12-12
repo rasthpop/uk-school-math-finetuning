@@ -44,7 +44,7 @@ import pandas as pd  # noqa: E402
 import torch  # noqa: E402
 
 DEFAULT_MODELS = ["gemma3-4b=gemma-3-4b-it", "mamay-4b=MamayLM-Gemma-3-4B-IT-v1.0"]
-STRATEGIES = ["zero_shot", "few_shot", "cot", "plan_solve", "self_consistency", "tool"]
+STRATEGIES = ["zero_shot", "few_shot", "tool"]
 
 ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
 ap.add_argument("--models", nargs="+", default=DEFAULT_MODELS,
