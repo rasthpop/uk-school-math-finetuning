@@ -21,6 +21,9 @@ This homework focuses on finetuning small language models (under 4 billion param
 Teacher model:
 `Institute/MamayLM-Gemma-3-12B-IT-v2.0`
 
+### Finetuned model
+[Model card](https://huggingface.co/rasthh/gemma-3-4b-it-uk-math)
+
 ## Methodology
 ### Baseline
 This part had no training and used the available model capabilities along with some prompts. Per requirement, two models were compared: gemma3-4b and mamay-4b
@@ -76,4 +79,4 @@ Similarly to the baseline, results are saved to `outputs/prompting-ft/`.
 
 ## Conclusion
 
-> Summarize your findings here.
+> After conducting the experiments it turned out that school math is not that big of a problem for models with a small amount of parameters. Finetuning requires lot's of resources also.
