@@ -394,7 +394,7 @@ try:
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
-    fig, ax = plt.subplots(figsize=(1.1 + 0.55 * (per_skill.shape[1] - 1), 0.3 * len(per_skill) + 1.5))
+    fig, ax = plt.subplots(figsize=(2.6 + 0.55 * (per_skill.shape[1] - 1), 0.3 * len(per_skill) + 1.5))
     im = ax.imshow(per_skill.iloc[:, 1:].values, vmin=0, vmax=1, cmap="RdYlGn", aspect="auto")
     ax.set_yticks(range(len(per_skill)), per_skill.index, fontsize=8)
     ax.set_xticks(range(per_skill.shape[1] - 1), per_skill.columns[1:], rotation=60, ha="right", fontsize=8)

@@ -1,0 +1,1 @@
+# UCU AI -- Finetuning SLMs on school math problems

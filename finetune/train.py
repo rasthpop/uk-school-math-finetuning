@@ -220,7 +220,7 @@ from transformers import AutoModelForImageTextToText, AutoTokenizer
 import torch
 tok = AutoTokenizer.from_pretrained("{args.repo}")
 model = AutoModelForImageTextToText.from_pretrained("{args.repo}", dtype=torch.bfloat16, device_map="auto")
-prompt = {cot_prompt("Обчисли: 26,38 - 23,3")!r}
+prompt = {cot_prompt("Обчисли: 41,7 - 18,25")!r}
 ids = tok.apply_chat_template([{{"role": "user", "content": prompt}}], add_generation_prompt=True, return_tensors="pt", return_dict=True).to(model.device)
 print(tok.decode(model.generate(**ids, max_new_tokens=512)[0, ids["input_ids"].shape[1]:], skip_special_tokens=True))
 ```
